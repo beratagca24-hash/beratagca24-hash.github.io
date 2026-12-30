@@ -1,0 +1,241 @@
+---
+import { Image } from 'astro:assets';
+import type { Project } from '../lib/content';
+import { logoUrl } from '../lib/logos';
+
+interface Props {
+  href: string;
+  title: string;
+  summary: string;
+  /** Başlığın üstündeki kısa bilgi: tür, program veya derece. */
+  eyebrow?: string | undefined;
+  /** Özetin altındaki satırlar: rol, düzenleyen, tarih. */
+  details: readonly string[];
+  /** Kartın altında logolarıyla gösterilen teknolojiler. */
+  technologies?: readonly string[];
+  /** Verilirse kartın üstünde bu renkte bir afiş bulunur. */
+  tone?: Project['data']['tone'];
+  cover?: Project['data']['cover'] | undefined;
+  headingLevel: 2 | 3;
+  /** İlk ekranda görünen kapak bekletilmeden yüklenir. */
+  priority?: boolean;
+  wide?: boolean;
+}
+
+const {
+  href,
+  title,
+  summary,
+  eyebrow,
+  details,
+  technologies = [],
+  tone,
+  cover,
+  headingLevel,
+  priority = false,
+  wide = false,
+} = Astro.props;
+const Heading = `h${headingLevel}` as const;
+const logos = technologies.flatMap((name) => {
+  const src = logoUrl(name);
+  return src ? [{ name, src }] : [];
+});
+---
+
+<li class:list={['card', 'panel', { wide }]}>
+  {tone && (
+    <div class="art" data-tone={tone}>
+      {cover ? (
+        <Image
+          class="cover"
+          src={cover.src}
+          alt={cover.alt}
+          widths={[480, 800, 1200]}
+          sizes={wide ? '(min-width: 80rem) 50rem, 100vw' : '(min-width: 64rem) 32rem, 100vw'}
+          priority={priority}
+        />
+      ) : (
+        <div class="plate" aria-hidden="true">
+          <span>{title}</span>
+        </div>
+      )}
+    </div>
+  )}
+  <div class="body">
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <Heading class="title">
+      <a href={href}>{title}</a>
+    </Heading>
+    <p>{summary}</p>
+    {details.map((detail) => (
+      <p class="detail">{detail}</p>
+    ))}
+    {logos.length > 0 && (
+      <ul class="logos" aria-label="Teknolojiler">
+        {logos.map(({ name, src }) => (
+          <li title={name}>
+            <img src={src} alt={name} width="20" height="20" loading="lazy" decoding="async" />
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</li>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: background-color var(--duration-base) var(--ease-out);
+  }
+
+  .card:hover {
+    background: var(--color-surface-2);
+  }
+
+  /* Afiş: ekran görüntüsü projenin renginde bir zeminin üstünde yüzer ve kenardan taşar. */
+  .art {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--tone) 82%, #fff),
+      var(--tone) 55%,
+      color-mix(in srgb, var(--tone) 60%, #000)
+    );
+  }
+
+  .cover {
+    position: absolute;
+    top: 12%;
+    left: 9%;
+    width: 118%;
+    max-width: none;
+    height: auto;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 45%);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .card:hover .cover {
+    transform: translate(-1.5%, -2%) scale(1.02);
+  }
+
+  /* Ekran görüntüsü olmayan projenin afişi adıdır. */
+  .plate {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: end;
+    padding: var(--space-5);
+    color: #fff;
+    font-size: clamp(3rem, 1rem + 5vw, 5.25rem);
+    font-weight: 850;
+    letter-spacing: -0.045em;
+    line-height: 0.88;
+  }
+
+  .plate span {
+    max-width: 100%;
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5);
+  }
+
+  .title {
+    font-size: var(--text-h3);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  /* Kartın tamamı tıklanır ama ekran okuyucu tek bağlantı duyar. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .title a:focus-visible {
+    outline: none;
+  }
+
+  .title a:focus-visible::after {
+    border-radius: var(--radius-md);
+    outline: 3px solid var(--color-accent);
+    outline-offset: -3px;
+  }
+
+  .eyebrow,
+  .detail {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .eyebrow {
+    font-weight: 650;
+  }
+
+  /* Logolar kartın dibine yaslanır; yan yana kartlarda aynı hizada durur. */
+  .logos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: auto;
+    padding-top: var(--space-3);
+  }
+
+  .logos li {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--color-surface-3);
+  }
+
+  .logos img {
+    object-fit: contain;
+  }
+
+  @media (min-width: 64rem) {
+    .wide {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+    }
+
+    .wide .art {
+      aspect-ratio: 16 / 10;
+    }
+
+    .wide .body {
+      justify-content: center;
+      gap: var(--space-3);
+      padding: var(--space-6);
+    }
+
+    .wide .title {
+      font-size: clamp(2rem, 3.4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .wide .logos {
+      margin-top: 0;
+    }
+  }
+</style>

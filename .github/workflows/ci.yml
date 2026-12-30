@@ -1,0 +1,120 @@
+name: CI
+
+# PR dalları pull_request ile, birleşen kod main'e push ile bir kez denetlenir.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# PR'ye yeni commit gelince eski koşu iptal edilir. main'de her commit'in sonucu kalır.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# İşler birbirini beklemez, hepsi aynı anda çalışır.
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+        if: ${{ !cancelled() }}
+      - run: npm run check
+        if: ${{ !cancelled() }}
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:unit
+
+  budget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run budget
+      - run: npm run lighthouse
+      # Dolu sayfaların boyutu, örnek içerikle derlenen çıktıda denetlenir.
+      - run: npm run build
+        env:
+          CONTENT_DIR: tests/fixtures/content
+      - run: npm run budget -- dist-sample
+      - name: Kanıtsız içerik derlemeyi durdurur
+        env:
+          CONTENT_DIR: tests/fixtures/invalid
+        run: |
+          if npm run build > invalid.log 2>&1; then
+            echo "::error::Kanıtsız araştırma projesi derlendi"
+            exit 1
+          fi
+          cat invalid.log
+          grep -q 'kanıt bağlantısı ister' invalid.log
+
+  e2e:
+    name: e2e (${{ matrix.browser }}, ${{ matrix.shard }}/2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        # Her tarayıcının testleri iki makineye bölünür.
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - run: npm run build
+        env:
+          CONTENT_DIR: tests/fixtures/content
+      - run: xvfb-run -a npm run test:e2e -- --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/2
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && matrix.browser != 'firefox' }}
+        with:
+          name: screenshots-${{ matrix.browser }}-${{ matrix.shard }}
+          path: screenshots
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}
+          path: playwright-report
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,22 @@
+{
+  "name": "Örnek Kişi",
+  "headline": "Testlerde kullanılan, gerçek olmayan bir profil",
+  "summary": "Bu metin yalnızca örnek içerikle derlenen sayfalarda görünür.",
+  "github": "https://example.com/github",
+  "email": "ornek@example.com",
+  "linkedin": "https://example.com/linkedin",
+  "education": [
+    {
+      "school": "Örnek Üniversitesi",
+      "program": "Örnek Mühendisliği",
+      "startedAt": "2023-09",
+      "expectedAt": "2027-06"
+    },
+    {
+      "school": "Örnek Lisesi",
+      "program": "Sayısal",
+      "startedAt": "2019-09",
+      "endedAt": "2023-06"
+    }
+  ]
+}

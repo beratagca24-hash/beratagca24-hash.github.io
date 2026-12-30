@@ -1,0 +1,163 @@
+{
+  "name": "Berat Ağca",
+  "headline": ".NET ve Java ile web, masaüstü ve mobil uygulamalar geliştiriyorum",
+  "summary": "Perakende satış, stok, rezervasyon ve restoran sipariş projelerinde veritabanı tasarımından arayüze kadar çalıştım. Gerçek problemleri çözen, sürdürülebilir yazılımlar üretmeyi hedefliyorum.",
+  "github": "https://github.com/beratagca24-hash",
+  "linkedin": "https://www.linkedin.com/in/berat-a%C4%9Fca-0a61a5342/",
+  "email": "beratagca24@gmail.com",
+  "cv": "berat-agca-cv.pdf",
+  "education": [
+    {
+      "school": "İstanbul Beykent Üniversitesi",
+      "program": "Yazılım Mühendisliği",
+      "logo": "beykent",
+      "startedAt": "2023-10-02",
+      "expectedAt": "2027-05-30"
+    }
+  ],
+  "experience": [
+    {
+      "company": "OME Elektronik A.Ş.",
+      "role": "Mühendislik Stajyeri",
+      "workplace": "Ofiste",
+      "logo": "ome",
+      "startedAt": "2026-07-06",
+      "endedAt": "2026-08-31",
+      "highlights": [
+        "Seri üretim hatlarındaki otomatik dizgi makinelerinin programlamasını ve konfigürasyonunu gerçekleştirdim.",
+        "Farklı PCB modelleri için makine referans algoritmalarını oluşturarak üretim sürecini optimize ettim.",
+        "Endüstriyel cihazların elektronik kart programlamasını ve fonksiyonel testlerini yürüttüm.",
+        "Kalite kontrol verilerini barkod tabanlı sistemlerle dijitalleştirerek veri takibi ve raporlamayı sağladım.",
+        "Donanım kalite güvence aşamalarında akım ve komponent işlevsellik testleri uyguladım."
+      ],
+      "skills": [
+        "Dizgi makinesi programlama",
+        "PCB",
+        "Elektronik kart programlama",
+        "Fonksiyonel test",
+        "Kalite kontrol"
+      ]
+    },
+    {
+      "company": "MicronStack",
+      "role": "Yazılım Mühendisliği Stajyeri",
+      "workplace": "Uzaktan",
+      "logo": "micronstack",
+      "startedAt": "2026-05-04",
+      "endedAt": "2026-07-04",
+      "highlights": [
+        "Yazılım geliştirme süreçlerine aktif katılım sağlayarak C# ve ASP.NET teknolojileriyle projelere destek verdim.",
+        "Modern mimari prensiplere (SOLID, OOP) uygun kod geliştirdim ve ekip içi teknik operasyonları yürüttüm."
+      ],
+      "skills": ["C#", "ASP.NET Core", "Entity Framework Core", "SignalR", "Docker", "RabbitMQ"]
+    }
+  ],
+  "volunteering": [
+    {
+      "company": "UBMK 2026 – 11th International Conference on Computer Science and Engineering",
+      "role": "Öğrenci Gönüllü",
+      "logo": "ubmk",
+      "startedAt": "2026-08-10",
+      "endedAt": "2026-09-20",
+      "highlights": [
+        "Konferans öncesi hazırlık ve organizasyon çalışmalarında yer alarak etkinliğin planlı ilerlemesini destekledim.",
+        "Konferans süresince katılımcıların yönlendirilmesi, etkinlik akışı ve organizasyon süreçlerinde aktif görev aldım.",
+        "Akademisyenler, öğrenciler ve sektör profesyonelleriyle iletişim kurarak ekip çalışması, organizasyon ve profesyonel iletişim becerilerimi geliştirdim."
+      ],
+      "url": "https://ubmk.org.tr/kurullar/#1466436242441-e34e97fb-f4ef"
+    }
+  ],
+  "certificates": [
+    {
+      "name": "Certificate of Appreciation – UBMK 2026",
+      "issuer": "UBMK",
+      "date": "2026-09",
+      "image": "ubmk-2026",
+      "pinned": true
+    },
+    {
+      "name": "Web Development Fundamentals",
+      "issuer": "IBM SkillsBuild",
+      "date": "2026-05-06",
+      "image": "web-development-fundamentals",
+      "url": "https://www.credly.com/badges/326488ba-808e-4f46-83a8-9b56fdbdcd0e",
+      "pinned": true
+    },
+    {
+      "name": "React ile Web Programcılığı",
+      "issuer": "BTK Akademi",
+      "date": "2026-05-07",
+      "image": "react-ile-web-programciligi",
+      "pinned": true
+    },
+    {
+      "name": "ASP.NET Core MVC 401",
+      "issuer": "Turkcell Geleceği Yazanlar",
+      "date": "2026-06-05",
+      "image": "aspnet-core-mvc-401"
+    },
+    {
+      "name": "ASP.NET Core MVC 301",
+      "issuer": "Turkcell Geleceği Yazanlar",
+      "date": "2026-06-05",
+      "image": "aspnet-core-mvc-301"
+    },
+    {
+      "name": "ASP.NET Core MVC 201",
+      "issuer": "Turkcell Geleceği Yazanlar",
+      "date": "2026-06-05",
+      "image": "aspnet-core-mvc-201"
+    },
+    {
+      "name": "ASP.NET Core MVC 101",
+      "issuer": "Turkcell Geleceği Yazanlar",
+      "date": "2026-06-04",
+      "image": "aspnet-core-mvc-101"
+    },
+    {
+      "name": "Prompt Mühendisliği",
+      "issuer": "Turkcell Geleceği Yazanlar",
+      "date": "2026-06-04",
+      "image": "prompt-muhendisligi"
+    },
+    {
+      "name": "JavaScript Temelleri",
+      "issuer": "BTK Akademi",
+      "date": "2026-05-06",
+      "image": "javascript-temelleri"
+    },
+    {
+      "name": "Meet-Up With 1Cİ",
+      "issuer": "İstanbul Beykent Üniversitesi",
+      "date": "2026-03-05",
+      "image": "meet-up-with-1ci"
+    },
+    {
+      "name": "24. Akademik Bilişim Konferansı",
+      "issuer": "İstanbul Beykent Üniversitesi",
+      "date": "2026-02",
+      "image": "akademik-bilisim-konferansi"
+    },
+    {
+      "name": "Girişimcilik 101",
+      "issuer": "İstanbul Beykent Üniversitesi",
+      "date": "2026-01-05",
+      "image": "girisimcilik-101"
+    },
+    {
+      "name": "Bulutta Yapay Zeka: Bir Cloud & AI Mühendisinin Kariyer Yolculuğu",
+      "issuer": "İstanbul Beykent Üniversitesi",
+      "date": "2026-01"
+    }
+  ],
+  "languages": [
+    {
+      "name": "İngilizce",
+      "level": "B1"
+    },
+    {
+      "name": "İspanyolca",
+      "level": "A1"
+    }
+  ]
+}

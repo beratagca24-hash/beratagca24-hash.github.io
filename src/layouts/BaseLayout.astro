@@ -1,0 +1,105 @@
+---
+import '@fontsource-variable/archivo/wght.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { profile } from '../lib/profile';
+import { canonicalUrl, pageTitle } from '../lib/seo';
+import { serializeStructuredData, type StructuredData } from '../lib/structured-data';
+
+interface Props {
+  title?: string;
+  description: string;
+  noindex?: boolean;
+  structuredData?: StructuredData | undefined;
+}
+
+const { title, description, noindex = false, structuredData } = Astro.props;
+const url = canonicalUrl(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle(title)}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#08090b" />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <Fragment>
+        <link rel="canonical" href={url} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={profile.name} />
+        <meta property="og:locale" content="tr_TR" />
+        <meta property="og:title" content={title ?? profile.name} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={canonicalUrl('/paylasim.jpg', Astro.site)} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Katmanlı bir işlem modülünün 3D görseli" />
+        <meta name="twitter:card" content="summary_large_image" />
+      </Fragment>
+    )}
+    {structuredData && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={serializeStructuredData(structuredData)}
+      />
+    )}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#icerik">
+      İçeriğe geç
+    </a>
+    <div class="page">
+      <div class="body">
+        <SiteHeader />
+        <main id="icerik" tabindex="-1">
+          <slot />
+        </main>
+      </div>
+      <SiteFooter />
+    </div>
+  </body>
+</html>
+
+<style>
+  .page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    overflow-x: clip;
+  }
+
+  /* 3D sahne bu kutunun sonuna kadar yapışık kalır, sayfa altlığı gelince içerikle yukarı çıkar. */
+  .body {
+    position: relative;
+    flex: 1;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  .skip {
+    position: fixed;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: calc(var(--z-header) + 1);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .skip:not(:focus) {
+    transform: translateY(-200%);
+  }
+</style>

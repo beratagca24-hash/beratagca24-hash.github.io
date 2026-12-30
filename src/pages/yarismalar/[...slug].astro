@@ -1,0 +1,41 @@
+---
+import type { GetStaticPaths } from 'astro';
+import CompetitionCards from '../../components/CompetitionCards.astro';
+import CompetitionDetail from '../../components/CompetitionDetail.astro';
+import PageHead from '../../components/PageHead.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCompetitions, type Competition } from '../../lib/content';
+
+/** Liste ve detaylar birlikte üretilir; yayında yarışma yoksa liste sayfası da yoktur (BR-07). */
+export const getStaticPaths = (async () => {
+  const competitions = await getCompetitions();
+  if (competitions.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { competitions, competition: undefined } },
+    ...competitions.map((competition) => ({
+      params: { slug: competition.id },
+      props: { competitions, competition },
+    })),
+  ];
+}) satisfies GetStaticPaths;
+
+interface Props {
+  competitions: Competition[];
+  competition: Competition | undefined;
+}
+
+const { competitions, competition } = Astro.props;
+---
+
+{competition ? (
+  <BaseLayout title={competition.data.title} description={competition.data.summary}>
+    <CompetitionDetail competition={competition} />
+  </BaseLayout>
+) : (
+  <BaseLayout title="Yarışmalar" description="Katıldığım yarışmalar, rolüm ve sonuçlar.">
+    <div class="section" data-stop="liste">
+      <PageHead title="Yarışmalar" lead="Katıldığım yarışmalar, rolüm ve sonuçlar." />
+      <CompetitionCards competitions={competitions} headingLevel={2} />
+    </div>
+  </BaseLayout>
+)}

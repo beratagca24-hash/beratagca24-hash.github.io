@@ -1,0 +1,52 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PageHead from '../../components/PageHead.astro';
+import ProjectCards from '../../components/ProjectCards.astro';
+import ProjectDetail from '../../components/ProjectDetail.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects, getSkillNames, type Project } from '../../lib/content';
+import { profile } from '../../lib/profile';
+import { canonicalUrl } from '../../lib/seo';
+import { projectData } from '../../lib/structured-data';
+
+/** Liste ve detaylar birlikte üretilir; yayında proje yoksa liste sayfası da yoktur (BR-07). */
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  if (projects.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { projects, project: undefined } },
+    ...projects.map((project) => ({ params: { slug: project.id }, props: { projects, project } })),
+  ];
+}) satisfies GetStaticPaths;
+
+interface Props {
+  projects: Project[];
+  project: Project | undefined;
+}
+
+const { projects, project } = Astro.props;
+const structuredData =
+  project &&
+  projectData(project.data, {
+    url: canonicalUrl(Astro.url.pathname, Astro.site),
+    author: profile.name,
+    keywords: await getSkillNames(project),
+  });
+---
+
+{project ? (
+  <BaseLayout
+    title={project.data.title}
+    description={project.data.summary}
+    structuredData={structuredData}
+  >
+    <ProjectDetail project={project} />
+  </BaseLayout>
+) : (
+  <BaseLayout title="Projeler" description="Yazılım ve araştırma projelerim.">
+    <div class="section" data-stop="liste">
+      <PageHead title="Projeler" lead="Yazılım ve araştırma çalışmalarım." />
+      <ProjectCards projects={projects} headingLevel={2} leadFirst />
+    </div>
+  </BaseLayout>
+)}

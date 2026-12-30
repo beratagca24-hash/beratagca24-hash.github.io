@@ -1,0 +1,372 @@
+---
+import Certificates from '../components/Certificates.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+import SceneStage from '../components/SceneStage.astro';
+import Timeline from '../components/Timeline.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProjects, getSkills } from '../lib/content';
+import { skillGroups } from '../lib/content-schema';
+import { formatOpenPeriod } from '../lib/dates';
+import { skillGroupLabels } from '../lib/labels';
+import { logoUrl } from '../lib/logos';
+import { educationPeriod, profile } from '../lib/profile';
+import type { Experience } from '../lib/profile-schema';
+
+const [projects, skills] = await Promise.all([getProjects(), getSkills()]);
+
+const groups = skillGroups
+  .map((group) => ({
+    label: skillGroupLabels[group],
+    skills: skills
+      .filter(({ data }) => data.group === group)
+      .map(({ id, data }) => ({
+        name: data.name,
+        logo: logoUrl(data.name),
+        projects: projects.filter((project) => project.data.skills.some((used) => used.id === id)),
+      })),
+  }))
+  .filter((group) => group.skills.length > 0);
+
+const education = profile.education.map((entry) => ({
+  title: entry.school,
+  logo: entry.logo,
+  subtitle: entry.program,
+  period: educationPeriod(entry),
+}));
+const toEntry = ({
+  company,
+  role,
+  logo,
+  workplace,
+  startedAt,
+  endedAt,
+  highlights,
+  skills: used,
+  url,
+}: Experience) => ({
+  title: role,
+  logo,
+  subtitle: workplace ? `${company} · ${workplace}` : company,
+  period: formatOpenPeriod(startedAt, endedAt),
+  highlights,
+  skills: used,
+  link: url ? { href: url, label: 'Görevli listesinde gör' } : undefined,
+});
+const experience = profile.experience.map(toEntry);
+const volunteering = profile.volunteering.map(toEntry);
+const { certificates } = profile;
+const sections = [
+  { id: 'egitim', label: 'Eğitim', shown: true },
+  { id: 'deneyim', label: 'Deneyim', shown: experience.length > 0 },
+  { id: 'gonullu', label: 'Gönüllü çalışma', shown: volunteering.length > 0 },
+  { id: 'sertifikalar', label: 'Sertifikalar', shown: certificates.length > 0 },
+  { id: 'diller', label: 'Yabancı dil', shown: profile.languages.length > 0 },
+  { id: 'teknolojiler', label: 'Teknolojiler', shown: true },
+  { id: 'iletisim', label: 'İletişim', shown: true },
+].filter(({ shown }) => shown);
+---
+
+<BaseLayout
+  title="Hakkımda"
+  description={`${profile.name}: eğitim, deneyim, teknolojiler ve iletişim.`}
+>
+  <div class="section shell" data-stop="sayfa">
+    <div class="intro">
+      <h1>Hakkımda</h1>
+      <p class="lead">{profile.headline}.</p>
+      <p>{profile.summary}</p>
+    </div>
+
+    <div class="rail">
+      <div class="object">
+        <SceneStage />
+      </div>
+      <nav class="panel" aria-label="Bu sayfada">
+        <ul>
+          {sections.map(({ id, label }) => (
+            <li>
+              <a href={`#${id}`}>{label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="content">
+      <section class="panel" aria-labelledby="egitim">
+        <h2 id="egitim">Eğitim</h2>
+        <Timeline entries={education} />
+      </section>
+
+      {experience.length > 0 && (
+        <section class="panel" aria-labelledby="deneyim">
+          <h2 id="deneyim">Deneyim</h2>
+          <Timeline entries={experience} />
+        </section>
+      )}
+
+      {volunteering.length > 0 && (
+        <section class="panel" aria-labelledby="gonullu">
+          <h2 id="gonullu">Gönüllü çalışma</h2>
+          <Timeline entries={volunteering} />
+        </section>
+      )}
+
+      {certificates.length > 0 && (
+        <section class="panel" aria-labelledby="sertifikalar">
+          <h2 id="sertifikalar">Sertifikalar</h2>
+          <Certificates {certificates} />
+        </section>
+      )}
+
+      {profile.languages.length > 0 && (
+        <section class="panel" aria-labelledby="diller">
+          <h2 id="diller">Yabancı dil</h2>
+          <ul class="rows">
+            {profile.languages.map(({ name, level }) => (
+              <li>
+                <p class="strong">{name}</p>
+                <p class="muted">{level}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section class="panel" aria-labelledby="teknolojiler">
+        <h2 id="teknolojiler">Teknolojiler</h2>
+        {groups.map(({ label, skills: members }) => (
+          <div class="group">
+            <h3>{label}</h3>
+            <ul class="tiles">
+              {members.map(({ name, logo, projects: usedIn }) => (
+                <li>
+                  {logo && (
+                    <span class="disc">
+                      <img
+                        src={logo}
+                        alt=""
+                        width="24"
+                        height="24"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                  )}
+                  <div>
+                    <p class="strong">{name}</p>
+                    {usedIn.length > 0 && (
+                      <p class="used">
+                        {usedIn.map((project) => (
+                          <a href={`/projeler/${project.id}/`}>{project.data.title}</a>
+                        ))}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </section>
+
+      <section class="panel" aria-labelledby="iletisim">
+        <h2 id="iletisim">İletişim</h2>
+        <ContactLinks />
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .shell {
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--space-5);
+    max-width: var(--measure);
+  }
+
+  /* Telefonda yalnızca nesne görünür ve başlığın üstündedir. */
+  .rail {
+    display: grid;
+    gap: var(--space-4);
+    order: -1;
+    width: 100%;
+  }
+
+  .object {
+    height: 15rem;
+  }
+
+  .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    width: 100%;
+  }
+
+  nav {
+    display: none;
+    padding: var(--space-3);
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .shell {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .rail {
+      order: 0;
+      grid-area: 1 / 2;
+    }
+
+    .content {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Nesne ve bölüm listesi geniş ekranda sağda durur ve sayfa boyunca görünür. */
+  @media (min-width: 64rem) {
+    .shell {
+      grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 25rem);
+    }
+
+    .rail {
+      order: 0;
+      position: sticky;
+      top: 5rem;
+      grid-area: 1 / 2 / span 2;
+    }
+
+    .object {
+      height: clamp(8rem, 100svh - 28.5rem, 25rem);
+    }
+
+    nav {
+      display: block;
+    }
+  }
+
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding: var(--space-5);
+    scroll-margin-top: 1rem;
+  }
+
+  @media (min-width: 48rem) {
+    section {
+      padding: var(--space-6);
+    }
+  }
+
+  .strong {
+    font-weight: 650;
+    line-height: 1.35;
+  }
+
+  .rows > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-5);
+    padding-block: var(--space-3);
+  }
+
+  .rows > li + li {
+    border-top: 1px solid var(--color-surface-3);
+  }
+
+  .group {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  h3 {
+    color: var(--color-text-muted);
+    font-size: 1rem;
+  }
+
+  .tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 40rem) {
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    }
+  }
+
+  .tiles li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 4rem;
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+    border-radius: 2rem;
+    background: var(--color-surface-2);
+  }
+
+  .tiles li > div:only-child {
+    padding-left: var(--space-4);
+  }
+
+  .disc {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--color-surface-3);
+  }
+
+  .disc img {
+    object-fit: contain;
+  }
+
+  .used {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .used a {
+    display: inline-flex;
+    align-items: center;
+    /* 44 px dokunma alanı kutunun boşluğuna taşar, satır aralığını açmaz. */
+    min-height: 44px;
+    margin-block: -10px;
+    color: var(--color-text-muted);
+  }
+
+  .used a:hover {
+    color: var(--color-text);
+  }
+</style>

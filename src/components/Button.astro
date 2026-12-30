@@ -1,0 +1,62 @@
+---
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary';
+  /** Yazının solundaki logo; yalnızca koyu (ikincil) düğmede kullanılır. */
+  logo?: string | undefined;
+}
+
+const { href, variant = 'primary', logo } = Astro.props;
+---
+
+<a class:list={['button', variant]} href={href}>
+  {logo && <img src={logo} alt="" width="22" height="22" />}
+  <slot />
+</a>
+
+<style>
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: 48px;
+    padding-inline: 1.625rem;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+  }
+
+  img {
+    object-fit: contain;
+  }
+
+  .primary {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .primary:hover {
+    background: var(--color-text);
+  }
+
+  .secondary {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+
+  .secondary:hover {
+    background: var(--color-surface-3);
+  }
+
+  .button:hover {
+    transform: scale(1.03);
+  }
+
+  .button:active {
+    transform: scale(0.98);
+  }
+</style>

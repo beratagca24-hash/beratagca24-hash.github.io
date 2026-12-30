@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-sample/
+.astro/
+.lighthouseci/
+test-results/
+screenshots/
+playwright-report/
+.env
+.env.*
+.DS_Store
+.vs/
+.vscode/*
+!.vscode/extensions.json

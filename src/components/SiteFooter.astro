@@ -1,0 +1,173 @@
+---
+import { contacts } from '../lib/contact';
+import { getProjects } from '../lib/content';
+import { getNavigation } from '../lib/navigation';
+import { cvUrl, profile } from '../lib/profile';
+
+const [navigation, projects] = await Promise.all([getNavigation(), getProjects()]);
+
+const groups: {
+  id: string;
+  title: string;
+  links: { href: string; label: string; logo?: string | undefined }[];
+}[] = [
+  {
+    id: 'alt-sayfalar',
+    title: 'Sayfalar',
+    links: [
+      { href: '/', label: 'Ana sayfa' },
+      ...navigation.filter(({ href }) => href !== cvUrl),
+      { href: '/hakkimda/#teknolojiler', label: 'Teknolojiler' },
+    ],
+  },
+  {
+    id: 'alt-projeler',
+    title: 'Projeler',
+    links: projects
+      .slice(0, 5)
+      .map(({ id, data }) => ({ href: `/projeler/${id}/`, label: data.title })),
+  },
+  {
+    id: 'alt-iletisim',
+    title: 'İletişim',
+    links: contacts.map(({ name, href, logo }) => ({ href, label: name, logo })),
+  },
+].filter(({ links }) => links.length > 0);
+---
+
+<footer>
+  <div class="columns">
+    <div class="about">
+      <p class="name">{profile.name}</p>
+      <p>{profile.headline}.</p>
+      <ul class="logos" aria-label="Hesaplarım">
+        {contacts.map(({ name, href, logo }) => (
+          <li>
+            <a href={href} aria-label={name}>
+              <img src={logo} alt="" width="24" height="24" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    {groups.map(({ id, title, links }) => (
+      <div>
+        <p class="title" id={id}>
+          {title}
+        </p>
+        <ul aria-labelledby={id}>
+          {links.map(({ href, label, logo }) => (
+            <li>
+              <a href={href}>
+                {logo && <img src={logo} alt="" width="20" height="20" />}
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <div class="bottom">
+    <p>
+      © {new Date().getFullYear()} {profile.name}
+    </p>
+    <a href="#icerik">Başa dön ↑</a>
+  </div>
+</footer>
+
+<style>
+  footer {
+    position: relative;
+    z-index: var(--z-content);
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-7) max(var(--page-gutter), (100% - var(--page-max)) / 2) var(--space-5);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--space-5);
+  }
+
+  .about {
+    grid-column: 1 / -1;
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    max-width: 24rem;
+  }
+
+  .name {
+    color: var(--color-text);
+    font-size: var(--text-h2);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: var(--leading-tight);
+  }
+
+  .logos {
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+
+  .logos a {
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--color-surface-3);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .logos a:hover {
+    transform: scale(1.08);
+  }
+
+  img {
+    object-fit: contain;
+  }
+
+  .title {
+    font-size: var(--text-sm);
+    font-weight: 650;
+  }
+
+  a {
+    display: inline-flex;
+    gap: var(--space-3);
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  .bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-5);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-line);
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 64rem) {
+    .columns {
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+    }
+
+    .about {
+      grid-column: auto;
+    }
+  }
+</style>

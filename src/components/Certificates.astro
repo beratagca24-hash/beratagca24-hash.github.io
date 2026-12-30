@@ -1,0 +1,60 @@
+---
+import { splitCertificates } from '../lib/content-rules';
+import type { Certificate } from '../lib/profile-schema';
+import CertificateList from './CertificateList.astro';
+
+interface Props {
+  certificates: readonly Certificate[];
+}
+
+const { shown, rest } = splitCertificates(Astro.props.certificates);
+---
+
+<CertificateList certificates={shown} pinned />
+{rest.length > 0 && (
+  <details>
+    <summary>Diğer {rest.length} sertifika</summary>
+    <CertificateList certificates={rest} />
+  </details>
+)}
+
+<style>
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-2);
+    font-weight: 650;
+    list-style: none;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    background: var(--color-surface-3);
+  }
+
+  summary::after {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid currentcolor;
+    border-width: 0 2px 2px 0;
+    content: '';
+    transform: translateY(-2px) rotate(45deg);
+  }
+
+  [open] > summary {
+    margin-bottom: var(--space-5);
+  }
+
+  [open] > summary::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+</style>

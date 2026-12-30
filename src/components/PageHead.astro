@@ -1,0 +1,55 @@
+---
+import SceneStage from './SceneStage.astro';
+
+interface Props {
+  title: string;
+  lead: string;
+}
+
+const { title, lead } = Astro.props;
+---
+
+<div class="head">
+  <div class="text">
+    <h1>{title}</h1>
+    <p class="lead">{lead}</p>
+    <slot />
+  </div>
+  <div class="object">
+    <SceneStage />
+  </div>
+</div>
+
+<style>
+  /* Nesne telefonda başlığın üstünde, geniş ekranda sağındadır. */
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4) var(--space-6);
+    align-items: center;
+    width: 100%;
+  }
+
+  .text {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+  }
+
+  .object {
+    order: -1;
+    width: 100%;
+    height: 15rem;
+  }
+
+  @media (min-width: 40rem) {
+    .head {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .object {
+      order: 0;
+      height: clamp(15rem, 45svh, 26rem);
+    }
+  }
+</style>

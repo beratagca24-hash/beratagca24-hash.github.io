@@ -1,0 +1,53 @@
+---
+import { render } from 'astro:content';
+import { getRelatedProject, getSkillNames, type Competition } from '../lib/content';
+import { formatDate } from '../lib/dates';
+import { resultLabels, teamLabel } from '../lib/labels';
+import Button from './Button.astro';
+import EntryArticle from './EntryArticle.astro';
+
+interface Props {
+  competition: Competition;
+}
+
+const { competition } = Astro.props;
+const { data } = competition;
+const { Content } = await render(competition);
+const project = await getRelatedProject(competition);
+
+const facts = [
+  { label: 'Sonuç', value: resultLabels[data.result] },
+  { label: 'Düzenleyen', value: data.organizer },
+  { label: 'Tarih', value: formatDate(data.date) },
+  { label: 'Ekip', value: teamLabel(data.team) },
+  { label: 'Rolüm', value: data.role },
+  { label: 'Teknolojiler', value: await getSkillNames(competition) },
+];
+---
+
+<EntryArticle
+  back={{ href: '/yarismalar/', label: 'Yarışmalar' }}
+  title={data.title}
+  summary={data.summary}
+  cover={data.cover}
+  facts={facts}
+>
+  {data.evidence && (
+    <div class="actions" slot="links">
+      <Button href={data.evidence} variant="secondary">
+        Kanıtı gör
+      </Button>
+    </div>
+  )}
+  <Content />
+  <Fragment slot="related">
+    {project && (
+      <div>
+        <h2 class="related-title">İlgili proje</h2>
+        <a class="related-link" href={`/projeler/${project.id}/`}>
+          {project.data.title}
+        </a>
+      </div>
+    )}
+  </Fragment>
+</EntryArticle>

@@ -1,0 +1,125 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { certificateImage } from '../lib/certificates';
+import { formatDate } from '../lib/dates';
+import type { Certificate } from '../lib/profile-schema';
+
+interface Props {
+  certificates: readonly Certificate[];
+  /** Telefonda her sertifika bir satırdır: solda belge, sağda bilgisi. */
+  pinned?: boolean;
+}
+
+const { certificates, pinned = false } = Astro.props;
+
+const items = await Promise.all(
+  certificates.map(async ({ name, issuer, date, url, image }) => {
+    const src = image ? certificateImage(image) : undefined;
+    return {
+      name,
+      url,
+      src,
+      full: src && (await getImage({ src, format: 'webp', quality: 85 })).src,
+      issuer,
+      date: date && formatDate(date),
+    };
+  }),
+);
+---
+
+{/* Belge kendi boyutunda, görsele tıklayınca açılır. */}
+<ul class:list={{ pinned }}>
+  {items.map(({ name, url, src, full, issuer, date }) => (
+    <li>
+      {src && (
+        <a class="document" href={full}>
+          <Image
+            src={src}
+            alt={`${name} belgesini büyüt`}
+            widths={[320, 640]}
+            sizes="(min-width: 64rem) 16rem, (min-width: 40rem) 33vw, 50vw"
+          />
+        </a>
+      )}
+      <p class="name">{name}</p>
+      {issuer && <p class="details">{issuer}</p>}
+      {date && <p class="details">{date}</p>}
+      {url && (
+        <a class="related-link" href={url}>
+          Sertifikayı gör
+        </a>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-4);
+  }
+
+  @media (min-width: 40rem) {
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 39.99rem) {
+    .pinned {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pinned li {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      column-gap: var(--space-4);
+    }
+
+    .pinned .document {
+      grid-row: 1 / span 5;
+      align-self: start;
+      margin-bottom: 0;
+    }
+  }
+
+  li {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+  }
+
+  .document {
+    display: block;
+    width: 100%;
+    margin-bottom: var(--space-3);
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-2);
+  }
+
+  .document :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 7 / 5;
+    object-fit: cover;
+    object-position: top;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .document:hover :global(img) {
+    transform: scale(1.04);
+  }
+
+  .name {
+    margin-bottom: var(--space-1);
+    font-weight: 650;
+    line-height: 1.35;
+  }
+
+  .details {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+</style>

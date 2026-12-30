@@ -1,0 +1,76 @@
+---
+import { Picture } from 'astro:assets';
+import poster from '../assets/poster-wide.png';
+---
+
+{/* 3D nesnenin kendi kutusu: yazıların yanında durur, boyutunu içine konduğu öğe verir. */}
+<div class="scene" aria-hidden="true">
+  <div class="poster">
+    <Picture
+      src={poster}
+      alt=""
+      formats={['avif', 'webp']}
+      widths={[430, 800]}
+      sizes="24rem"
+      decoding="async"
+    />
+  </div>
+  <div id="sahne" class="stage"></div>
+</div>
+
+<script>
+  import { initScene } from '../scripts/scene-loader';
+
+  const stage = document.getElementById('sahne');
+  const section = document.querySelector<HTMLElement>('[data-stop]');
+  const stop = section?.dataset['stop'];
+  if (!stage || !section || !stop) throw new Error('Sayfada 3D katmanının öğeleri eksik');
+
+  initScene({ page: [], stage, sections: new Map([[stop, section]]), watch: [stage] });
+</script>
+
+<style>
+  .scene {
+    container-type: size;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .poster,
+  .stage {
+    position: absolute;
+    inset: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .stage {
+    opacity: 0;
+  }
+
+  .stage :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Görsel hero durağındandır (120 mm); sahne burada 96 mm ile başlar, ikisi aynı boyda görünür. */
+  .poster :global(img) {
+    --size: calc(100cqmin * 120 / 96);
+    position: absolute;
+    top: calc(50% - var(--size) / 2);
+    left: calc(50% - var(--size) / 2);
+    width: var(--size);
+    height: var(--size);
+    mask-image: radial-gradient(closest-side, #000 78%, transparent);
+  }
+
+  :global(html:is([data-scene-state='running'], [data-scene-state='paused'])) .stage {
+    opacity: 1;
+  }
+
+  :global(html:is([data-scene-state='running'], [data-scene-state='paused'])) .poster {
+    opacity: 0;
+  }
+</style>

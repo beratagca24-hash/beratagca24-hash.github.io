@@ -1,0 +1,36 @@
+---
+import { logoUrl } from '../lib/logos';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const logo = logoUrl(name);
+---
+
+<span class="tag">
+  {logo && <img src={logo} alt="" width="18" height="18" loading="lazy" decoding="async" />}
+  {name}
+</span>
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.25rem;
+    padding: 0.25rem 0.875rem;
+    border-radius: 1.125rem;
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  img {
+    flex: none;
+    object-fit: contain;
+  }
+</style>

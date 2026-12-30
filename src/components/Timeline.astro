@@ -1,0 +1,108 @@
+---
+import OrganizationLogo from './OrganizationLogo.astro';
+import Tags from './Tags.astro';
+
+export interface TimelineEntry {
+  title: string;
+  subtitle?: string | undefined;
+  logo?: string | undefined;
+  period?: string | undefined;
+  highlights?: readonly string[];
+  skills?: readonly string[];
+  link?: { href: string; label: string } | undefined;
+}
+
+interface Props {
+  entries: readonly TimelineEntry[];
+}
+
+const { entries } = Astro.props;
+---
+
+<ul class="timeline">
+  {entries.map(({ title, subtitle, logo, period, highlights = [], skills = [], link }) => (
+    <li class={logo && 'with-logo'}>
+      {logo && <OrganizationLogo name={logo} />}
+      <div class="entry">
+        <h3>{title}</h3>
+        {subtitle && <p>{subtitle}</p>}
+        {period && <p class="period">{period}</p>}
+        {highlights.length > 0 && (
+          <ul class="highlights">
+            {highlights.map((highlight) => (
+              <li>{highlight}</li>
+            ))}
+          </ul>
+        )}
+        {skills.length > 0 && <Tags tags={skills} />}
+        {link && (
+          <a class="related-link" href={link.href}>
+            {link.label}
+          </a>
+        )}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .timeline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .timeline > li {
+    padding-block: var(--space-5);
+  }
+
+  .timeline > li:first-child {
+    padding-top: 0;
+  }
+
+  .timeline > li:last-child {
+    padding-bottom: 0;
+  }
+
+  .timeline > li + li {
+    border-top: 1px solid var(--color-surface-3);
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+
+  .period {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+  }
+
+  .highlights {
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--measure);
+    margin-block: var(--space-3);
+    padding-left: 1.125rem;
+    list-style: disc;
+  }
+
+  .highlights ::marker {
+    color: var(--color-border);
+  }
+
+  .with-logo {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  /* Telefonda maddeler logonun altından başlayıp bütün genişliği kullanır. */
+  @media (max-width: 39.99rem) {
+    .with-logo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

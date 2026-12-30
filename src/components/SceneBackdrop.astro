@@ -1,0 +1,103 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import tall from '../assets/poster-tall.png';
+import wide from '../assets/poster-wide.png';
+
+const formats = ['avif', 'webp'] as const;
+
+/** Sahnenin hero durağından alınmış kare görsel; ekranın dar kenarı kadar yer kaplar. */
+async function sources(src: ImageMetadata, widths: number[], sizes: string) {
+  return Promise.all(
+    formats.map(async (format) => {
+      const image = await getImage({ src, format, widths, sizes });
+      return { type: `image/${format}`, srcset: image.srcSet.attribute, src: image.src, sizes };
+    }),
+  );
+}
+
+const [tallSources, wideSources] = await Promise.all([
+  sources(tall, [430, 860], '100vw'),
+  sources(wide, [800, 1200, 2000], '100vh'),
+]);
+const fallback = wideSources.at(-1)?.src;
+---
+
+<div class="poster" aria-hidden="true">
+  <picture>
+    {tallSources.map(({ type, srcset, sizes }) => (
+      <source media="(max-aspect-ratio: 1/1)" {type} {srcset} {sizes} />
+    ))}
+    {wideSources.map(({ type, srcset, sizes }) => (
+      <source {type} {srcset} {sizes} />
+    ))}
+    <img src={fallback} alt="" width={wide.width} height={wide.height} decoding="async" />
+  </picture>
+</div>
+<div class="track" aria-hidden="true">
+  <div id="sahne" class="stage"></div>
+</div>
+
+<style>
+  .poster,
+  .stage {
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .poster,
+  .track {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: var(--z-scene);
+    pointer-events: none;
+  }
+
+  .track {
+    bottom: 0;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    opacity: 0;
+  }
+
+  .stage :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  :global(html:is([data-scene-state='running'], [data-scene-state='paused'])) .stage {
+    opacity: 1;
+  }
+
+  :global(html:is([data-scene-state='running'], [data-scene-state='paused'])) .poster {
+    opacity: 0;
+  }
+
+  /* Yerleşim, src/scene/cues.ts içindeki hero durağının kaymasıyla aynıdır. */
+  img {
+    position: absolute;
+    top: 50%;
+    left: 70%;
+    width: auto;
+    height: 100%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    /* Karenin kenarı sayfanın zeminine karışır; nesne merkezdeki alanda kalır. */
+    mask-image: radial-gradient(closest-side, #000 78%, transparent);
+  }
+
+  @media (max-aspect-ratio: 1/1) {
+    img {
+      top: 30%;
+      left: 50%;
+      width: 100%;
+      height: auto;
+    }
+  }
+</style>

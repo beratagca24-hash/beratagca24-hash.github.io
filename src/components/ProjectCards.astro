@@ -1,0 +1,75 @@
+---
+import { getSkillNames, type Project } from '../lib/content';
+import Card from './Card.astro';
+
+interface Props {
+  projects: readonly Project[];
+  headingLevel: 2 | 3;
+  /** Sayfanın ana listesinde ilk proje geniş gösterilir. */
+  leadFirst?: boolean;
+}
+
+const { projects, headingLevel, leadFirst = false } = Astro.props;
+const cards = await Promise.all(
+  projects.map(async (project) => ({
+    project,
+    technologies: await getSkillNames(project),
+  })),
+);
+// Kartlar satırları tam doldurur: üçün katıysa üç, değilse iki sütun.
+const rest = projects.length - (leadFirst ? 1 : 0);
+---
+
+<ul class:list={['cards', { three: rest % 3 === 0 }]}>
+  {cards.map(({ project: { id, data }, technologies }, index) => (
+    <Card
+      href={`/projeler/${id}/`}
+      title={data.title}
+      summary={data.summary}
+      eyebrow={data.type === 'arastirma' ? `Araştırma · ${data.program}` : undefined}
+      details={[data.role]}
+      technologies={technologies}
+      tone={data.tone}
+      cover={data.cover}
+      headingLevel={headingLevel}
+      priority={leadFirst && index === 0}
+      wide={leadFirst && index === 0}
+    />
+  ))}
+</ul>
+
+<style>
+  .cards {
+    display: grid;
+    gap: var(--space-5);
+    width: 100%;
+  }
+
+  @media (min-width: 40rem) {
+    .cards:not(.three) {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .cards :global(.wide) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Üç kart yan yana sığmıyorsa alt alta ve yatay durur, hiçbiri tek başına kalmaz. */
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .three :global(.card) {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .three :global(.art) {
+      aspect-ratio: auto;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

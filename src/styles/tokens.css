@@ -1,0 +1,70 @@
+/* Renk kullanımı ve kontrast: docs/ui-guidelines.md Bölüm 2 */
+:root {
+  --color-bg: #08090b;
+  --color-surface: #131519;
+  --color-surface-2: #1f2228;
+  --color-surface-3: #2c3038;
+  --color-text: #f2f0eb;
+  --color-text-muted: #b1b5bd;
+  --color-border: #7a808a;
+  --color-line: #262a31;
+  --color-accent: #ff7a45;
+  --color-on-accent: #08090b;
+
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-h2: clamp(1.625rem, 1.4rem + 1vw, 2.25rem);
+  --text-h1: clamp(2.5rem, 1.4rem + 4.6vw, 5.5rem);
+  --leading-body: 1.6;
+  --leading-tight: 1.08;
+  --measure: 68ch;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+  --space-7: 4rem;
+  --space-8: 6.5rem;
+
+  /* İçerik kutusu büyük, içindeki görsel küçük köşelidir; tıklanan her şey hap biçimindedir. */
+  --radius-sm: 8px;
+  --radius-md: 20px;
+  --radius-pill: 999px;
+  --shadow: 0 8px 24px rgb(0 0 0 / 50%);
+  --page-gutter: clamp(1rem, 4vw, 4rem);
+  --page-max: 80rem;
+
+  --duration-fast: 120ms;
+  --duration-base: 240ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --z-scene: 0;
+  --z-content: 10;
+  --z-header: 20;
+}
+
+/* Projenin rengi: içerik dosyasındaki `tone` alanından gelir. */
+[data-tone] {
+  --tone: #30353e;
+}
+
+[data-tone='mor'] {
+  --tone: #4a2fd0;
+}
+
+[data-tone='mavi'] {
+  --tone: #1c5196;
+}
+
+[data-tone='yesil'] {
+  --tone: #17663f;
+}
+
+[data-tone='kiremit'] {
+  --tone: #96350f;
+}

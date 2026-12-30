@@ -1,0 +1,229 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const sections = [
+  { id: 'hero', title: 'Bütün nesne', text: 'Aşağı kaydırınca kamera duraklar arasında ilerler.' },
+  { id: 'tanitim', title: 'Çipe yaklaşma', text: 'Kapalı modülün camından çipe bakılır.' },
+  {
+    id: 'bolumler',
+    title: 'Ayrılma',
+    text: 'Parçalar kaydırmayla ayrılır, geri çıkınca toplanır.',
+  },
+  { id: 'projeler', title: 'Kenara çekilme', text: 'Kartların arkasında nesne kenara geçer.' },
+  { id: 'iletisim', title: 'Yeniden toplanmış', text: 'Nesne başlangıçtaki haline döner.' },
+];
+const tiers = [
+  { value: '', label: 'Otomatik' },
+  { value: 'high', label: 'Yüksek' },
+  { value: 'medium', label: 'Orta' },
+  { value: 'low', label: 'Düşük' },
+];
+---
+
+<BaseLayout title="3D prototip" description="3D sahnenin geliştirme sayfası." noindex>
+  <div id="sahne" aria-hidden="true"></div>
+  <div id="panel" class="panel">
+    <form method="get">
+      <label for="kademe">Kalite</label>
+      <select id="kademe" name="kademe">
+        {tiers.map(({ value, label }) => (
+          <option value={value}>{label}</option>
+        ))}
+      </select>
+      <button type="submit">Uygula</button>
+      <button type="button" id="ac-kapat">
+        Kapat
+      </button>
+    </form>
+    <p id="olcum">Yükleniyor</p>
+  </div>
+  {sections.map(({ id, title, text }, index) => (
+    <section id={id} class="stop">
+      {index === 0 ? <h1>{title}</h1> : <h2>{title}</h2>}
+      <p>{text}</p>
+    </section>
+  ))}
+</BaseLayout>
+
+<script>
+  import type { QualityTier, SceneHandle } from '../scene';
+
+  type State = 'static' | 'loading' | 'running' | 'recovering' | 'fallback';
+
+  function find<T extends HTMLElement>(id: string, type: new () => T): T {
+    const element = document.getElementById(id);
+    if (!(element instanceof type)) throw new Error(`#${id} bulunamadı`);
+    return element;
+  }
+
+  const stage = find('sahne', HTMLDivElement);
+  const panel = find('panel', HTMLDivElement);
+  const output = find('olcum', HTMLParagraphElement);
+  const toggle = find('ac-kapat', HTMLButtonElement);
+  const select = find('kademe', HTMLSelectElement);
+
+  const tiers: readonly string[] = ['low', 'medium', 'high'] satisfies QualityTier[];
+  const isTier = (value: string | null): value is QualityTier =>
+    value !== null && tiers.includes(value);
+  const requested = new URLSearchParams(location.search).get('kademe');
+  const fixedTier = isTier(requested) ? requested : undefined;
+  if (fixedTier) select.value = fixedTier;
+  const compact = matchMedia('(max-width: 64rem), (pointer: coarse)').matches;
+
+  let handle: SceneHandle | undefined;
+  let loading: AbortController | undefined;
+  let timer = 0;
+  let openTime = 0;
+
+  function setState(state: State): void {
+    document.documentElement.dataset['sceneState'] = state;
+    toggle.textContent = state === 'static' || state === 'fallback' ? 'Aç' : 'Kapat';
+  }
+
+  function showStats(): void {
+    if (!handle) return;
+    const stats = handle.stats();
+    panel.dataset['stats'] = JSON.stringify(stats);
+    const time = stats.frameTime === undefined ? '–' : `${stats.frameTime.toFixed(1)} ms`;
+    output.textContent = `${stats.tier} · açılış ${openTime.toFixed(0)} ms · ortanca kare ${time} · ${stats.frames} kare · ${stats.drawCalls} çizim · ${stats.triangles.toLocaleString('tr')} üçgen`;
+  }
+
+  function close(state: 'static' | 'fallback'): void {
+    loading?.abort();
+    loading = undefined;
+    clearInterval(timer);
+    handle?.dispose();
+    // Bırakıldıktan sonra kalan kaynaklar testte denetlenir.
+    showStats();
+    handle = undefined;
+    stage.replaceChildren();
+    setState(state);
+  }
+
+  async function open(): Promise<void> {
+    const controller = new AbortController();
+    loading = controller;
+    setState('loading');
+    const startedAt = performance.now();
+    const canvas = document.createElement('canvas');
+    stage.replaceChildren(canvas);
+    canvas.addEventListener('webglcontextlost', () => {
+      if (handle) setState('recovering');
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      if (handle) setState('running');
+    });
+
+    try {
+      const { mountScene } = await import('../scene');
+      handle = await mountScene({
+        canvas,
+        sections: new Map(
+          [...document.querySelectorAll<HTMLElement>('.stop')].map((element) => [
+            element.id,
+            element,
+          ]),
+        ),
+        initialTier: fixedTier ?? (compact ? 'medium' : 'high'),
+        adaptive: fixedTier === undefined,
+        signal: controller.signal,
+        onFatal(reason) {
+          close('fallback');
+          output.textContent = `Sahne durdu: ${reason}`;
+        },
+      });
+      openTime = performance.now() - startedAt;
+      showStats();
+      timer = window.setInterval(showStats, 250);
+      setState('running');
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      console.error(error);
+      close('fallback');
+      output.textContent = `Sahne açılamadı: ${String(error)}`;
+    }
+  }
+
+  toggle.addEventListener('click', () => {
+    if (handle || loading) close('static');
+    else void open();
+  });
+  document.addEventListener('visibilitychange', () => {
+    handle?.setPaused(document.hidden);
+  });
+  void open();
+</script>
+
+<style>
+  #sahne {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-scene);
+    height: 100lvh;
+    pointer-events: none;
+  }
+
+  #sahne :global(canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .stop {
+    position: relative;
+    z-index: var(--z-content);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    min-height: 100svh;
+    padding: var(--space-7) var(--page-gutter);
+  }
+
+  #bolumler {
+    min-height: 220svh;
+  }
+
+  .panel {
+    position: fixed;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: calc(var(--z-header) + 1);
+    display: grid;
+    gap: var(--space-1);
+    max-width: calc(100% - var(--space-4));
+    padding: var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  button,
+  select {
+    min-height: 44px;
+    padding-inline: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font: inherit;
+  }
+
+  @media (min-width: 64rem) {
+    .stop {
+      justify-content: center;
+    }
+
+    #tanitim {
+      align-items: flex-end;
+    }
+  }
+</style>

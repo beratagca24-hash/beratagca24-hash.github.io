@@ -1,0 +1,52 @@
+---
+import Tags from './Tags.astro';
+
+export interface Fact {
+  label: string;
+  /** Liste verilirse etiketler hâlinde gösterilir. */
+  value: string | readonly string[];
+}
+
+interface Props {
+  facts: readonly Fact[];
+}
+
+const { facts } = Astro.props;
+---
+
+<dl class="panel">
+  {facts.map(({ label, value }) => (
+    <div>
+      <dt>{label}</dt>
+      <dd>{typeof value === 'string' ? value : <Tags tags={value} />}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  dl {
+    display: grid;
+    gap: var(--space-5);
+    width: 100%;
+    margin: 0;
+    padding: var(--space-5);
+  }
+
+  dt {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  dd :global(.tags) {
+    margin-top: var(--space-2);
+  }
+
+  dd :global(.tag) {
+    background: var(--color-surface-3);
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+import type { Competition } from '../lib/content';
+import { formatDate } from '../lib/dates';
+import { resultLabels } from '../lib/labels';
+import Card from './Card.astro';
+
+interface Props {
+  competitions: readonly Competition[];
+  headingLevel: 2 | 3;
+}
+
+const { competitions, headingLevel } = Astro.props;
+---
+
+<ul class="cards">
+  {competitions.map(({ id, data }) => (
+    <Card
+      href={`/yarismalar/${id}/`}
+      title={data.title}
+      summary={data.summary}
+      eyebrow={resultLabels[data.result]}
+      details={[`${data.organizer}, ${formatDate(data.date)}`, data.role]}
+      headingLevel={headingLevel}
+    />
+  ))}
+</ul>
+
+<style>
+  .cards {
+    display: grid;
+    gap: var(--space-5);
+    width: 100%;
+    max-width: 56rem;
+  }
+</style>

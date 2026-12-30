@@ -1,0 +1,10 @@
+dist/
+dist-sample/
+.astro/
+.lighthouseci/
+playwright-report/
+test-results/
+screenshots/
+package-lock.json
+docs/
+todo.md

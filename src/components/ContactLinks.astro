@@ -1,0 +1,12 @@
+---
+import { contacts } from '../lib/contact';
+import Button from './Button.astro';
+---
+
+<div class="actions">
+  {contacts.map(({ action, href, logo }) => (
+    <Button {href} {logo} variant="secondary">
+      {action}
+    </Button>
+  ))}
+</div>

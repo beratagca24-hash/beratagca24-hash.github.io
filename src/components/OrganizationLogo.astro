@@ -1,0 +1,27 @@
+---
+import { organizationLogoUrl } from '../lib/logos';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+{/* Kurumun adı yanında yazar, ekran okuyucuda tekrar edilmez. */}
+<img
+  src={organizationLogoUrl(name)}
+  alt=""
+  width="56"
+  height="56"
+  loading="lazy"
+  decoding="async"
+/>
+
+<style>
+  img {
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-surface-2);
+  }
+</style>

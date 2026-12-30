@@ -1,0 +1,82 @@
+---
+import { render } from 'astro:content';
+import { getProjects, getRelatedCompetitions, getSkillNames, type Project } from '../lib/content';
+import { nextEntry } from '../lib/content-rules';
+import { formatPeriod, formatDate } from '../lib/dates';
+import { logoUrl } from '../lib/logos';
+import { researchStatusLabels, statusLabels } from '../lib/labels';
+import Button from './Button.astro';
+import EntryArticle from './EntryArticle.astro';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { data, id } = project;
+const { Content } = await render(project);
+const competitions = await getRelatedCompetitions(project);
+const next = nextEntry(await getProjects(), id);
+const isResearch = data.type === 'arastirma';
+
+const facts = [
+  ...(data.program ? [{ label: 'Program', value: data.program }] : []),
+  { label: 'Rolüm', value: data.role },
+  data.endedAt
+    ? { label: 'Tarih', value: formatPeriod(data.startedAt, data.endedAt) }
+    : { label: 'Başlangıç', value: formatDate(data.startedAt) },
+  { label: 'Durum', value: (isResearch ? researchStatusLabels : statusLabels)[data.status] },
+  { label: 'Teknolojiler', value: await getSkillNames(project) },
+];
+const { repo, demo } = data.links;
+const onGitHub = repo !== undefined && new URL(repo).hostname === 'github.com';
+const hasLinks = !isResearch || repo || demo || data.evidence;
+---
+
+<EntryArticle
+  back={{ href: '/projeler/', label: 'Projeler' }}
+  title={data.title}
+  summary={data.summary}
+  tone={data.tone}
+  cover={data.cover}
+  facts={facts}
+>
+  {hasLinks && (
+    <div class="actions" slot="links">
+      {demo && <Button href={demo}>Demoyu aç</Button>}
+      {repo && (
+        <Button href={repo} variant="secondary" logo={onGitHub ? logoUrl('GitHub') : undefined}>
+          Kodu incele
+        </Button>
+      )}
+      {data.evidence && (
+        <Button href={data.evidence} variant="secondary">
+          Kanıtı gör
+        </Button>
+      )}
+      {!repo && !isResearch && <p class="muted">Kod paylaşıma kapalı</p>}
+    </div>
+  )}
+  <Content />
+  <Fragment slot="related">
+    {competitions.length > 0 && (
+      <div>
+        <h2 class="related-title">İlgili yarışma</h2>
+        <ul>
+          {competitions.map((competition) => (
+            <li>
+              <a class="related-link" href={`/yarismalar/${competition.id}/`}>
+                {competition.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {next && (
+      <a class="related-link" href={`/projeler/${next.id}/`}>
+        Sonraki proje: {next.data.title} →
+      </a>
+    )}
+  </Fragment>
+</EntryArticle>
